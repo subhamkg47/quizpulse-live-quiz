@@ -170,11 +170,41 @@ function QuestionCard({ state, player, answer, host }) {
   </section>;
 }
 function RoomScreen({ state, player, stats, host, action, answer, reset, busy }) {
-  const [copied, setCopied] = useState(false);
-  const joinUrl = window.location.origin + '/play?code=' + state.code;
+  const [copyStatus, setCopyStatus] = useState('');
+  const joinUrl = new URL('/play', window.location.origin);
+  joinUrl.searchParams.set('code', state.code);
   async function copy() {
-    try { await navigator.clipboard.writeText(joinUrl); setCopied(true); setTimeout(() => setCopied(false), 1800); }
-    catch { window.prompt('Copy the player link', joinUrl); }
+    const url = joinUrl.href;
+    setCopyStatus('');
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+      await navigator.clipboard.writeText(url);
+      setCopyStatus('copied');
+      return;
+    } catch {
+      // Clipboard API may be unavailable on HTTP network addresses.
+    }
+    const previousFocus = document.activeElement;
+    const field = document.createElement('textarea');
+    field.value = url;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    try {
+      field.select();
+      field.setSelectionRange(0, field.value.length);
+      if (document.execCommand('copy')) {
+        setCopyStatus('copied');
+      } else {
+        setCopyStatus('manual');
+      }
+    } catch {
+      setCopyStatus('manual');
+    } finally {
+      field.remove();
+      previousFocus?.focus();
+    }
   }
   const finished = state.phase === 'finished';
   return <>
@@ -188,7 +218,12 @@ function RoomScreen({ state, player, stats, host, action, answer, reset, busy })
     </> : state.phase === 'lobby' ? <div className="lobby-layout">
       <section className="panel lobby-card"><div className="heading-icon"><LogIn size={21}/></div><div className="overline">ROOM CODE</div><div className="room-code">{state.code}</div>
         <p>{host ? 'Share this code with your players to get started.' : 'You’re in! Waiting for the host to start the quiz.'}</p>
-        {host && <><button className="secondary" onClick={copy}><Copy size={16}/>{copied ? 'Link copied' : 'Copy join link'}</button>
+        {host && <><button className="secondary" onClick={copy}><Copy size={16}/>{copyStatus === 'copied' ? 'Link copied' : 'Copy join link'}</button>
+          <div role="status" aria-live="polite">
+            {copyStatus === 'copied' && <p className="answer-note"><CheckCircle2 size={17}/>Player join link copied to clipboard.</p>}
+            {copyStatus === 'manual' && <><p>Could not copy automatically. Select and copy this join link.</p>
+              <input aria-label="Player join link" readOnly value={joinUrl.href} onFocus={e => e.target.select()}/></>}
+          </div>
           <button className="primary" disabled={busy || !state.playerCount} onClick={() => action('host:next')}><Play size={16} fill="currentColor"/>Start quiz</button></>}
       </section>
       <section className="panel"><div className="panel-heading"><div className="heading-icon"><Users size={20}/></div><div className="heading-text"><div className="overline">LOBBY</div><h2>Players ({state.playerCount})</h2></div></div>
