@@ -105,11 +105,12 @@ export class QuizStore {
     this.onChange(r);
   }
   answer(r, p, index, option) {
-    if (r.phase !== 'question' || index !== r.index || this.now() >= r.deadline) fail('Answer deadline has passed.');
+    const receivedAt = this.now();
+    if (r.phase !== 'question' || index !== r.index || receivedAt >= r.deadline) fail('Answer deadline has passed.');
     if (p.answers.has(index)) fail('You have already answered this question.');
     if (!Number.isInteger(option) || option < 0 || option > 3) fail('Invalid answer.');
     const correct = option === r.quiz.questions[index].correctIndex;
-    const remaining = Math.max(0, r.deadline - this.now());
+    const remaining = Math.max(0, r.deadline - receivedAt);
     const points = correct ? Math.round(MAX_POINTS * (0.5 + 0.5 * remaining / QUESTION_MS)) : 0;
     p.answers.set(index, { option, correct, points });
     return { option };

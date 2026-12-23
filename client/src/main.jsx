@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { io } from 'socket.io-client';
-import { Activity, ArrowLeft, ArrowRight, BarChart3, Check, CheckCircle2, ChevronRight, CircleHelp, ClipboardList, Copy, Crown, Edit3, Gamepad2, Layers3, LayoutDashboard, ListChecks, LogIn, Play, Plus, Radio, RefreshCw, Sparkles, Timer, Trash2, Trophy, Users, Wifi, X, Zap } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, BarChart3, Check, CheckCircle2, ChevronRight, ClipboardList, Copy, Crown, Edit3, Gamepad2, Layers3, LayoutDashboard, ListChecks, LogIn, Play, Plus, Radio, RefreshCw, Sparkles, Timer, Trash2, Trophy, Users, X, Zap } from 'lucide-react';
 import './style.css';
 
 const socket = io({ autoConnect: false });
@@ -55,7 +55,7 @@ function Shell({ children, connected, active, hasHost }) {
       <div className="side-bottom"><div className="side-card"><div className="side-card-icon"><Radio size={18}/></div><div><strong>Live environment</strong><small>QuizPulse studio</small></div></div></div>
     </aside>
     <div className="main-area">
-      <header className="topbar"><div className="crumb"><span>Workspace</span><ChevronRight size={15}/><strong>{active === 'host' ? 'Host studio' : 'Join a game'}</strong></div>
+      <header className="topbar"><div className="mobile-brand"><Brand/></div><div className="crumb"><span>Workspace</span><ChevronRight size={15}/><strong>{active === 'host' ? 'Host studio' : 'Join a game'}</strong></div>
         <div className="top-right"><span className={'connection ' + (connected ? '' : 'offline')}><i/>{connected ? 'Server connected' : 'Connecting'}</span><span className="avatar">{active === 'host' ? 'H' : 'P'}</span></div>
       </header>
       <main className="content">{children}</main>
